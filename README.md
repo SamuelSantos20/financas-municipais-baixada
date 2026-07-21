@@ -154,6 +154,67 @@ Para incluir outro municipio, adicione seu nome e codigo IBGE ao arquivo
 - PostgreSQL
 - Power BI ou Metabase
 
+## Importacao direta para PostgreSQL
+
+O script `scripts/importar_postgresql.py` cria o schema e a tabela, valida o
+cabecalho do CSV e faz a carga em lote usando `COPY FROM STDIN`. As credenciais
+nao ficam salvas no repositorio.
+
+No Windows PowerShell, configure a conexao:
+
+```powershell
+$env:PGHOST = "localhost"
+$env:PGPORT = "5432"
+$env:PGDATABASE = "financas_baixada"
+$env:PGUSER = "postgres"
+$env:PGPASSWORD = "sua_senha"
+```
+
+Depois execute:
+
+```powershell
+python scripts/importar_postgresql.py `
+  --arquivo "C:\Users\Samuel\Downloads\dca_baixada_fluminense.csv"
+```
+
+Por seguranca, o modo padrao interrompe a execucao quando a tabela ja possui
+dados. Para apagar os registros anteriores e recarregar o CSV:
+
+```powershell
+python scripts/importar_postgresql.py `
+  --arquivo "C:\Users\Samuel\Downloads\dca_baixada_fluminense.csv" `
+  --modo substituir
+```
+
+Tambem e possivel usar uma URL de conexao:
+
+```powershell
+$env:DATABASE_URL = "postgresql://usuario:senha@localhost:5432/financas_baixada"
+```
+
+### INSERTs de demonstracao
+
+O arquivo `sql/02_inserir_dados_dca_amostra.sql` contem 500 registros e pode
+ser visualizado diretamente no GitHub. Ele serve para demonstracao e testes;
+nao representa a base completa.
+
+Para gerar localmente todos os 73.778 registros em comandos `INSERT`:
+
+```powershell
+python scripts/gerar_insert_postgresql.py `
+  --arquivo "C:\Users\Samuel\Downloads\dca_baixada_fluminense.csv"
+```
+
+O arquivo completo e salvo como `sql/02_inserir_dados_dca.sql` e fica fora do
+Git por causa do tamanho. Para gerar outra amostra:
+
+```powershell
+python scripts/gerar_insert_postgresql.py `
+  --arquivo "C:\Users\Samuel\Downloads\dca_baixada_fluminense.csv" `
+  --saida "sql\02_inserir_dados_dca_amostra.sql" `
+  --limite 500
+```
+
 ## Licenca dos dados
 
 Os conjuntos do SICONFI sao disponibilizados pelo Tesouro Nacional como dados

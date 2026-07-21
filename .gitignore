@@ -9,4 +9,5 @@ data/raw/*.csv
 data/processed/*.csv
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+sql/02_inserir_dados_dca.sql
 
